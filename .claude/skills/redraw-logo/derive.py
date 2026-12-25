@@ -8,6 +8,8 @@ Outputs (all under src/Humans.Web/wwwroot):
   favicon.ico                      16/32/48 packed from favicon.svg
   apple-touch-icon.png (+ -precomposed)  180x180, logo.svg centred on the tile
   icon-512.png                     512x512, logo.svg centred on the tile
+  icon-192.png                     192x192, the same
+  icon-maskable-512.png            512x512, wider pad for Android's crop
 Also writes a review sheet to --out (default: ./logo-review.png) — look at it.
 """
 import argparse, os, re, shutil, subprocess, tempfile
@@ -77,6 +79,9 @@ def main():
     tile_png(a.chrome, master, 180, 15, apple)
     shutil.copyfile(apple, os.path.join(WWW, "apple-touch-icon-precomposed.png"))
     tile_png(a.chrome, master, 512, 44, os.path.join(WWW, "icon-512.png"))
+    tile_png(a.chrome, master, 192, 16, os.path.join(WWW, "icon-192.png"))
+    # Android crops maskable icons to as little as the middle 80%, so the ring needs the wider pad.
+    tile_png(a.chrome, master, 512, 68, os.path.join(WWW, "icon-maskable-512.png"))
 
     # review sheet: master at 280/180/96/64/38 on the navbar colour, favicon.svg at 48/32/16 on white
     html = os.path.join(tmp, "review.html")
@@ -86,7 +91,7 @@ def main():
         f.write(f'<html><body style="margin:0;background:{INK};padding:12px;overflow:hidden;display:flex;align-items:flex-end;gap:14px">'
                 f'{imgs}<span style="background:#f4f4f4;padding:8px;display:flex;gap:10px;align-items:flex-end">{favs}</span></body></html>')
     chrome_shot(a.chrome, html, a.out, 900, 380, scale=1)
-    print("wrote favicon.svg, favicon.ico, apple-touch-icon(.png/-precomposed.png), icon-512.png; review:", a.out)
+    print("wrote favicon.svg, favicon.ico, apple-touch-icon(.png/-precomposed.png), icon-512/-192/-maskable-512.png; review:", a.out)
 
 
 if __name__ == "__main__":
